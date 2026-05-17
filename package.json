@@ -1,0 +1,16 @@
+{
+  "name": "my-app",
+  "version": "1.0.0",
+  "scripts": {
+    "dev": "npm --prefix thoughtfirewall run dev",
+    "build": "npm --prefix thoughtfirewall run build",
+    "start": "npm --prefix thoughtfirewall run start"
+  },
+  "private": true,
+  "workspaces": [
+    "thoughtfirewall"
+  ],
+  "overrides": {
+    "postcss": "8.5.10"
+  }
+}

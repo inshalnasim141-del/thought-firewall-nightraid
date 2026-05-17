@@ -1,0 +1,3 @@
+# Thought Firewall Backend Dependencies
+# All agents use only Python stdlib - no external packages needed!
+# This file is intentionally minimal.
