@@ -33,10 +33,10 @@ interface AnalysisResult {
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
 const getRiskColor = (score: number): string => {
-  if (score >= 0.75) return "var(--red)";
-  if (score >= 0.45) return "var(--amber)";
-  if (score >= 0.2) return "var(--cyan)";
-  return "var(--green)";
+  if (score >= 0.75) return "var(--danger)";
+  if (score >= 0.45) return "var(--warning)";
+  if (score >= 0.2) return "var(--info)";
+  return "var(--success)";
 };
 
 const getRiskLabel = (score: number): string => {
@@ -47,10 +47,10 @@ const getRiskLabel = (score: number): string => {
 };
 
 const getRiskGlow = (score: number): string => {
-  if (score >= 0.75) return "var(--red-glow)";
-  if (score >= 0.45) return "var(--amber-glow)";
-  if (score >= 0.2) return "var(--cyan-glow)";
-  return "var(--green-glow)";
+  if (score >= 0.75) return "var(--danger-glow)";
+  if (score >= 0.45) return "var(--warning-glow)";
+  if (score >= 0.2) return "var(--info-glow)";
+  return "var(--success-glow)";
 };
 
 const EXAMPLE_TEXTS = [
@@ -59,6 +59,36 @@ const EXAMPLE_TEXTS = [
   "Congratulations! You've been selected as our lucky winner. Click this link to claim your $5000 prize. Act fast before it expires!",
   "Did you know they banned this documentary in 14 countries? Watch it now before it disappears. They don't want you to know the truth.",
 ];
+
+// ─── SVG Icons ────────────────────────────────────────────────────────────────
+
+const ShieldIcon = () => (
+  <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="shieldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stopColor="var(--accent)" stopOpacity="0.8" />
+        <stop offset="100%" stopColor="var(--accent)" stopOpacity="0.3" />
+      </linearGradient>
+    </defs>
+    <path
+      d="M24 4L42 12V24C42 34.5 34 41 24 44C14 41 6 34.5 6 24V12L24 4Z"
+      stroke="var(--accent)"
+      strokeWidth="1.5"
+      fill="url(#shieldGrad)"
+      fillOpacity="0.15"
+    />
+    <path
+      d="M24 10L36 16V24C36 31 30 36 24 38C18 36 12 31 12 24V16L24 10Z"
+      stroke="var(--accent)"
+      strokeWidth="1"
+      strokeOpacity="0.5"
+      fill="none"
+      strokeDasharray="4 3"
+    />
+    <circle cx="24" cy="23" r="6" stroke="var(--accent)" strokeWidth="2" fill="none" />
+    <path d="M24 17V23L28 27" stroke="var(--accent)" strokeWidth="2" strokeLinecap="round" />
+  </svg>
+);
 
 // ─── Subcomponents ────────────────────────────────────────────────────────────
 
@@ -69,11 +99,11 @@ function AgentStatusBadge({ name, data }: { name: string; data: unknown }) {
     <div className={styles.agentBadge}>
       <span
         className={styles.agentDot}
-        style={{ background: hasData ? "var(--green)" : "var(--text-dim)" }}
+        style={{ background: hasData ? "var(--success)" : "var(--text-dim)" }}
       />
       <span className={styles.agentLabel}>{label}</span>
       <span className={styles.agentStatus}>
-        {hasData ? "COMPLETE" : "—"}
+        {hasData ? "COMPLETE" : "PENDING"}
       </span>
     </div>
   );
@@ -85,7 +115,7 @@ function RiskMeter({ score }: { score: number }) {
   return (
     <div className={styles.riskMeter}>
       <div className={styles.riskHeader}>
-        <span className={styles.riskTitle}>THREAT LEVEL</span>
+        <span className={styles.riskTitle}>Threat Level</span>
         <span className={styles.riskPct} style={{ color }}>
           {pct}%
         </span>
@@ -96,19 +126,18 @@ function RiskMeter({ score }: { score: number }) {
           style={{
             width: `${pct}%`,
             background: `linear-gradient(90deg, ${color}88, ${color})`,
-            boxShadow: `0 0 12px ${color}`,
+            boxShadow: `0 0 20px ${color}`,
           }}
         />
-        {/* Threshold markers */}
         <div className={styles.marker} style={{ left: "20%" }} />
         <div className={styles.marker} style={{ left: "45%" }} />
         <div className={styles.marker} style={{ left: "75%" }} />
       </div>
       <div className={styles.riskZones}>
-        <span style={{ color: "var(--green)" }}>CLEAN</span>
-        <span style={{ color: "var(--cyan)" }}>LOW</span>
-        <span style={{ color: "var(--amber)" }}>MEDIUM</span>
-        <span style={{ color: "var(--red)" }}>CRITICAL</span>
+        <span style={{ color: "var(--success)" }}>Clean</span>
+        <span style={{ color: "var(--info)" }}>Low</span>
+        <span style={{ color: "var(--warning)" }}>Medium</span>
+        <span style={{ color: "var(--danger)" }}>Critical</span>
       </div>
     </div>
   );
@@ -119,7 +148,11 @@ function FindingsList({ findings }: { findings: string[] }) {
     <ul className={styles.findingsList}>
       {findings.map((f, i) => (
         <li key={i} className={styles.findingItem}>
-          <span className={styles.findingBullet}>⬡</span>
+          <span className={styles.findingBullet}>
+            <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+              <path d="M6 1L11 3.5V8.5L6 11L1 8.5V3.5L6 1Z" fill="currentColor" fillOpacity="0.3" stroke="currentColor" strokeWidth="1"/>
+            </svg>
+          </span>
           <span>{f}</span>
         </li>
       ))}
@@ -138,13 +171,13 @@ export default function Home() {
   const resultsRef = useRef<HTMLDivElement>(null);
 
   const SCAN_PHASES = [
-    "INITIALIZING AGENTS...",
-    "RUNNING EMOTION SCANNER...",
-    "RUNNING FACT VERIFIER...",
-    "RUNNING CONTEXT ANALYZER...",
-    "JURY DELIBERATION IN PROGRESS...",
-    "GENERATING SAFETY REPORT...",
-    "COMPILING VERDICT...",
+    "Initializing Neural Agents...",
+    "Running Emotion Scanner...",
+    "Running Fact Verifier...",
+    "Running Context Analyzer...",
+    "Jury Deliberation in Progress...",
+    "Generating Safety Report...",
+    "Compiling Final Verdict...",
   ];
 
   useEffect(() => {
@@ -153,7 +186,7 @@ export default function Home() {
     const iv = setInterval(() => {
       i = (i + 1) % SCAN_PHASES.length;
       setScanPhase(i);
-    }, 800);
+    }, 900);
     return () => clearInterval(iv);
   }, [loading]);
 
@@ -201,12 +234,12 @@ export default function Home() {
     <div className={styles.root}>
       {/* ── Ambient Particles ── */}
       <div className={styles.particles} aria-hidden>
-        {Array.from({ length: 20 }).map((_, i) => (
+        {Array.from({ length: 30 }).map((_, i) => (
           <span key={i} className={styles.particle} style={{
             left: `${Math.random() * 100}%`,
             top: `${Math.random() * 100}%`,
-            animationDelay: `${Math.random() * 6}s`,
-            animationDuration: `${4 + Math.random() * 8}s`,
+            animationDelay: `${Math.random() * 8}s`,
+            animationDuration: `${8 + Math.random() * 12}s`,
           }} />
         ))}
       </div>
@@ -216,26 +249,19 @@ export default function Home() {
         <div className={styles.headerInner}>
           <div className={styles.logo}>
             <div className={styles.logoIcon}>
-              <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <path d="M20 2L38 10V22C38 31.9 30 38.5 20 41C10 38.5 2 31.9 2 22V10L20 2Z"
-                  stroke="var(--cyan)" strokeWidth="1.5" fill="rgba(0,229,255,0.05)" />
-                <path d="M20 8L32 14V22C32 28.6 26.6 33.6 20 35.4C13.4 33.6 8 28.6 8 22V14L20 8Z"
-                  stroke="var(--cyan)" strokeWidth="1" fill="rgba(0,229,255,0.08)" strokeDasharray="3 2" />
-                <circle cx="20" cy="21" r="5" stroke="var(--cyan)" strokeWidth="1.5" fill="none" />
-                <path d="M20 16V21L23 24" stroke="var(--cyan)" strokeWidth="1.5" strokeLinecap="round" />
-              </svg>
+              <ShieldIcon />
             </div>
             <div className={styles.logoText}>
-              <div className={styles.logoBrand}>THOUGHT FIREWALL</div>
-              <div className={styles.logoSub}>AGENTIC THREAT DETECTION SYSTEM</div>
+              <div className={styles.logoBrand}>Thought Firewall</div>
+              <div className={styles.logoSub}>Agentic Threat Detection System</div>
             </div>
           </div>
           <div className={styles.headerMeta}>
             <div className={styles.statusPill}>
               <span className={styles.statusDot} />
-              SYSTEM ONLINE
+              System Online
             </div>
-            <div className={styles.headerVersion}>v1.0.0 · 5 AGENTS ACTIVE</div>
+            <div className={styles.headerVersion}>v1.0.0 · 5 Agents Active</div>
           </div>
         </div>
       </header>
@@ -245,11 +271,11 @@ export default function Home() {
 
         {/* ── Hero Section ── */}
         <section className={styles.hero}>
-          <div className={styles.heroLabel}>REAL-TIME SOCIAL MEDIA THREAT ANALYSIS</div>
+          <div className={styles.heroLabel}>Real-Time Social Media Threat Analysis</div>
           <h1 className={styles.heroTitle}>
-            <span className={styles.heroTitleLine1}>DETECT.</span>
-            <span className={styles.heroTitleLine2}>ANALYZE.</span>
-            <span className={styles.heroTitleLine3}>PROTECT.</span>
+            <span className={styles.heroTitleLine1}>Detect.</span>
+            <span className={styles.heroTitleLine2}>Analyze.</span>
+            <span className={styles.heroTitleLine3}>Protect.</span>
           </h1>
           <p className={styles.heroDesc}>
             Five specialized AI agents work in parallel to identify scams, manipulation,
@@ -260,11 +286,11 @@ export default function Home() {
         {/* ── Agent Architecture Display ── */}
         <section className={styles.architecture}>
           {[
-            { icon: "🧠", name: "EMOTION AGENT", desc: "Detects fear-bait, rage-bait & FOMO tactics" },
-            { icon: "🔍", name: "FACT AGENT", desc: "Flags scam patterns & false claims" },
-            { icon: "📡", name: "CONTEXT AGENT", desc: "Analyzes epistemic integrity violations" },
-            { icon: "⚖️", name: "JURY AGENT", desc: "Aggregates signals into risk verdict" },
-            { icon: "🛡️", name: "SAFETY ADVISOR", desc: "Generates actionable safety guidance" },
+            { icon: "🧠", name: "Emotion Agent", desc: "Detects fear-bait, rage-bait & FOMO tactics" },
+            { icon: "🔍", name: "Fact Agent", desc: "Flags scam patterns & false claims" },
+            { icon: "📡", name: "Context Agent", desc: "Analyzes epistemic integrity violations" },
+            { icon: "⚖️", name: "Jury Agent", desc: "Aggregates signals into risk verdict" },
+            { icon: "🛡️", name: "Safety Advisor", desc: "Generates actionable safety guidance" },
           ].map((agent, i) => (
             <div key={i} className={styles.agentCard}>
               <div className={styles.agentCardIcon}>{agent.icon}</div>
@@ -279,20 +305,20 @@ export default function Home() {
         <section className={styles.inputSection}>
           <div className={styles.sectionHeader}>
             <div className={styles.sectionLine} />
-            <span className={styles.sectionLabel}>INPUT TERMINAL</span>
+            <span className={styles.sectionLabel}>Input Terminal</span>
             <div className={styles.sectionLine} />
           </div>
 
           {/* Example texts */}
           <div className={styles.examples}>
-            <span className={styles.examplesLabel}>LOAD SAMPLE THREAT:</span>
+            <span className={styles.examplesLabel}>Load Sample Threat:</span>
             {EXAMPLE_TEXTS.map((ex, i) => (
               <button
                 key={i}
                 className={styles.exampleBtn}
                 onClick={() => loadExample(ex)}
               >
-                SAMPLE_{String(i + 1).padStart(2, "0")}
+                Sample {String(i + 1).padStart(2, "0")}
               </button>
             ))}
           </div>
@@ -305,14 +331,14 @@ export default function Home() {
               className={styles.textarea}
               value={content}
               onChange={(e) => setContent(e.target.value)}
-              placeholder="> PASTE SUSPICIOUS SOCIAL MEDIA CONTENT HERE..."
+              placeholder="Paste suspicious social media content here..."
               rows={6}
               maxLength={2000}
               disabled={loading}
             />
             <div className={styles.textareaFooter}>
               <span className={styles.charCount}>
-                {content.length}/2000 CHARS
+                {content.length}/2000 characters
               </span>
             </div>
           </div>
@@ -327,10 +353,10 @@ export default function Home() {
               {loading ? (
                 <>
                   <span className={styles.spinner} />
-                  SCANNING...
+                  Analyzing...
                 </>
               ) : (
-                "⟫ RUN THREAT ANALYSIS"
+                "Run Threat Analysis"
               )}
             </button>
             {loading && (
@@ -344,7 +370,12 @@ export default function Home() {
           {/* Error */}
           {error && (
             <div className={styles.errorBox}>
-              <span className={styles.errorIcon}>⚠</span>
+              <span className={styles.errorIcon}>
+                <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                  <circle cx="10" cy="10" r="9" stroke="currentColor" strokeWidth="1.5"/>
+                  <path d="M10 6V11M10 14V14.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/>
+                </svg>
+              </span>
               {error}
             </div>
           )}
@@ -355,7 +386,7 @@ export default function Home() {
           <section className={styles.results} ref={resultsRef}>
             <div className={styles.sectionHeader}>
               <div className={styles.sectionLine} />
-              <span className={styles.sectionLabel}>THREAT ANALYSIS REPORT</span>
+              <span className={styles.sectionLabel}>Threat Analysis Report</span>
               <div className={styles.sectionLine} />
             </div>
 
@@ -364,11 +395,11 @@ export default function Home() {
               className={styles.verdictBanner}
               style={{
                 borderColor: riskColor,
-                boxShadow: `0 0 30px ${getRiskGlow(riskScore)}, inset 0 0 30px ${getRiskGlow(riskScore)}`,
+                boxShadow: `0 0 60px ${getRiskGlow(riskScore)}, inset 0 0 60px ${getRiskGlow(riskScore)}`,
               }}
             >
               <div className={styles.verdictLeft}>
-                <div className={styles.verdictLabel}>FINAL VERDICT</div>
+                <div className={styles.verdictLabel}>Final Verdict</div>
                 <div className={styles.verdictStatus} style={{ color: riskColor }}>
                   {verdict || getRiskLabel(riskScore)}
                 </div>
@@ -383,7 +414,7 @@ export default function Home() {
 
               {/* Agent Results */}
               <div className={`panel ${styles.agentPanel}`}>
-                <div className={styles.panelTitle}>AGENT PIPELINE STATUS</div>
+                <div className={styles.panelTitle}>Agent Pipeline Status</div>
                 <div className={styles.agentBadges}>
                   {Object.entries(result.agent_results).map(([k, v]) => (
                     <AgentStatusBadge key={k} name={k} data={v} />
@@ -399,10 +430,10 @@ export default function Home() {
                   if (!triggers?.length) return null;
                   return (
                     <div className={styles.subPanel}>
-                      <div className={styles.subPanelTitle}>EMOTIONAL MANIPULATION FLAGS</div>
+                      <div className={styles.subPanelTitle}>Emotional Manipulation Flags</div>
                       <div className={styles.tagCloud}>
                         {triggers.map((t, i) => (
-                          <span key={i} className={styles.tag} style={{ borderColor: "var(--amber)", color: "var(--amber)" }}>
+                          <span key={i} className={styles.tag} style={{ borderColor: "var(--warning)", color: "var(--warning)" }}>
                             {String(t).replace(/_/g, " ")}
                           </span>
                         ))}
@@ -418,10 +449,10 @@ export default function Home() {
                   if (!cats?.length) return null;
                   return (
                     <div className={styles.subPanel}>
-                      <div className={styles.subPanelTitle}>SCAM PATTERN MATCHES</div>
+                      <div className={styles.subPanelTitle}>Scam Pattern Matches</div>
                       <div className={styles.tagCloud}>
                         {cats.map((c, i) => (
-                          <span key={i} className={styles.tag} style={{ borderColor: "var(--red)", color: "var(--red)" }}>
+                          <span key={i} className={styles.tag} style={{ borderColor: "var(--danger)", color: "var(--danger)" }}>
                             {String(c).replace(/_/g, " ")}
                           </span>
                         ))}
@@ -433,18 +464,18 @@ export default function Home() {
 
               {/* Jury Findings */}
               <div className={`panel ${styles.juryPanel}`}>
-                <div className={styles.panelTitle}>JURY ANALYSIS</div>
+                <div className={styles.panelTitle}>Jury Analysis</div>
 
                 {result.jury_result.findings?.length > 0 && (
                   <div className={styles.subPanel}>
-                    <div className={styles.subPanelTitle}>THREAT INDICATORS DETECTED</div>
+                    <div className={styles.subPanelTitle}>Threat Indicators Detected</div>
                     <FindingsList findings={result.jury_result.findings} />
                   </div>
                 )}
 
                 {result.jury_result.reasoning?.length > 0 && (
                   <div className={styles.subPanel}>
-                    <div className={styles.subPanelTitle}>REASONING CHAIN</div>
+                    <div className={styles.subPanelTitle}>Reasoning Chain</div>
                     {result.jury_result.reasoning.map((r, i) => (
                       <div key={i} className={styles.reasoningItem}>
                         <span className={styles.reasoningNum}>
@@ -458,8 +489,8 @@ export default function Home() {
 
                 {result.jury_result.confidence != null && (
                   <div className={styles.confidence}>
-                    <span className={styles.confidenceLabel}>JURY CONFIDENCE</span>
-                    <span className={styles.confidenceValue} style={{ color: "var(--cyan)" }}>
+                    <span className={styles.confidenceLabel}>Jury Confidence</span>
+                    <span className={styles.confidenceValue} style={{ color: "var(--accent)" }}>
                       {Math.round((result.jury_result.confidence as number) * 100)}%
                     </span>
                   </div>
@@ -471,7 +502,7 @@ export default function Home() {
             {result.safety_advisor.advice?.length > 0 && (
               <div className={`panel ${styles.safetyPanel}`}>
                 <div className={styles.panelTitle}>
-                  🛡️ SAFETY ADVISOR RECOMMENDATIONS
+                  Safety Advisor Recommendations
                 </div>
                 <div className={styles.adviceGrid}>
                   {result.safety_advisor.advice.map((a, i) => (
@@ -489,7 +520,7 @@ export default function Home() {
             {/* Raw JSON Toggle */}
             <details className={styles.rawData}>
               <summary className={styles.rawSummary}>
-                VIEW RAW AGENT OUTPUT (JSON)
+                View Raw Agent Output (JSON)
               </summary>
               <pre className={styles.rawJson}>
                 {JSON.stringify(result, null, 2)}
@@ -502,29 +533,29 @@ export default function Home() {
         <section className={styles.howItWorks}>
           <div className={styles.sectionHeader}>
             <div className={styles.sectionLine} />
-            <span className={styles.sectionLabel}>SYSTEM ARCHITECTURE</span>
+            <span className={styles.sectionLabel}>System Architecture</span>
             <div className={styles.sectionLine} />
           </div>
           <div className={styles.infoGrid}>
             {[
               {
                 icon: "⚡",
-                title: "PARALLEL PROCESSING",
+                title: "Parallel Processing",
                 body: "Emotion, Fact, and Context agents run simultaneously using multi-threaded execution for sub-second analysis.",
               },
               {
                 icon: "🔬",
-                title: "MULTI-SIGNAL FUSION",
+                title: "Multi-Signal Fusion",
                 body: "The Jury Agent weighs emotional (35%), factual (40%), and contextual (25%) signals to produce a calibrated risk score.",
               },
               {
-                icon: "🕵️",
-                title: "PATTERN LIBRARY",
+                icon: "🔎",
+                title: "Pattern Library",
                 body: "50+ scam patterns including crypto fraud, fake giveaways, phishing language, fake celebrity endorsements, and more.",
               },
               {
                 icon: "🛡️",
-                title: "ACTIONABLE SAFETY",
+                title: "Actionable Safety",
                 body: "The Safety Advisor translates threat scores into plain-language guidance calibrated to the specific manipulation tactics found.",
               },
             ].map((item, i) => (
@@ -542,7 +573,7 @@ export default function Home() {
       <footer className={styles.footer}>
         <div className={styles.footerLine} />
         <div className={styles.footerContent}>
-          <span className={styles.footerBrand}>THOUGHT FIREWALL</span>
+          <span className={styles.footerBrand}>Thought Firewall</span>
           <span className={styles.footerText}>
             Agentic AI Cybersecurity · 5-Agent Multi-Pipeline · FastAPI + Next.js
           </span>
